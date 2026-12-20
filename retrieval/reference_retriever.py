@@ -459,6 +459,16 @@ def main(argv=None):
         print("  Field %d  [%s]%s" % (i, f["status"], ("  " + f["citation"]) if f["citation"] else ""))
         print("    %s" % f["text"])
         print("    note: %s" % f["note"])
+
+    # The gate, exercised on the command line rather than only in the self-test: with no
+    # decisions given, nothing is releasable, which is the point of the gate.
+    gate = release_gate(out["fields"], {})
+    print()
+    print("RELEASE: %s" % ("allowed" if gate["allowed"] else "blocked"))
+    if not gate["allowed"]:
+        print("  %d of %d field(s) undecided. A release needs accept, edit or escalate on"
+              % (len(gate["blocking"]), len(out["fields"])))
+        print("  every field; see release_gate(fields, decisions) in this file.")
     return 0
 
 
