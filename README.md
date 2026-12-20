@@ -46,6 +46,11 @@ Three decisions in that flow were deliberate:
 - **Per-field provenance.** A whole answer marked "grounded" hides the one line that is not. Marking each field separately is what makes the review step real instead of ceremonial.
 - **Approval as a gate, not a suggestion.** If the agent has to approve, the tool cannot quietly send. That keeps the failure mode a slow answer rather than a wrong one.
 
+![Six stage pipeline from ticket to released draft](docs/pipeline.svg)
+
+*The six stages, with the approval gate between the draft and the release. The stage descriptions are the documented method in [docs/retrieval-and-prompting.md](docs/retrieval-and-prompting.md); no figure here comes from the pilot.*
+
+
 **Retrieval quality was settled alongside engineering**, because it is the part that decides whether the rest is useful. The evaluation set of 200 cases came out of that work.
 
 ## The pilot and what it showed
@@ -112,6 +117,11 @@ The demo that goes with this study: [support-copilot-demo](https://github.com/kr
 ## The working material in this repo
 
 The write-up above is the argument. These files are the working material behind it, so the logic can be read and run rather than taken on trust. Each row says what the file is and how far it can be trusted.
+
+![Three refusal gates and the two outcomes](docs/refusal-gates.svg)
+
+*The three gates that stop a draft, and the two outcomes. The thresholds (2 content words, half the question's words covered, a score of 2.0) are the settings in [retrieval/reference_retriever.py](retrieval/reference_retriever.py), not measurements of production behaviour.*
+
 
 | File | What it is | Status |
 | --- | --- | --- |
