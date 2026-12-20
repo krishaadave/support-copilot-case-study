@@ -140,8 +140,15 @@ def build_query(ticket):
     clean = (clean_subject + " " + clean_body).strip()
     clean = re.sub(r"\s+", " ", clean)
 
-    terms = []
-    for t in tokenize(clean_subject) + tokenize(clean_body) + tokenize(" ".join(CATEGORY_TERMS.get(category, []))):
+    # The placeholders are for display. If they were tokenised they would become query
+    # terms ("order", "email", "phone"), which is exactly the noise redaction removed.
+    term_text = re.sub(r"\[[a-z-]+\]", " ", clean)
+    customer_terms = []
+    for t in tokenize(term_text):
+        if t not in customer_terms:
+            customer_terms.append(t)
+    terms = list(customer_terms)
+    for t in tokenize(" ".join(CATEGORY_TERMS.get(category, []))):
         if t not in terms:
             terms.append(t)
 
@@ -149,6 +156,7 @@ def build_query(ticket):
     return {
         "text": clean,
         "terms": terms,
+        "customer_terms": customer_terms,
         "category": category or None,
         "filters": filters,
         "redacted": sorted(set(kinds_a + kinds_b)),
@@ -185,13 +193,22 @@ class Retriever:
 
     def retrieve(self, query):
         terms = query["terms"]
+        # Enough-words and coverage are judged on what the customer said, not on the
+        # category terms the queue added: otherwise a one-word ticket in a tagged
+        # category would pass the gate on the category's own words.
+        customer_terms = query.get("customer_terms", terms)
         known = [t for t in terms if t in self.df]
-        coverage = (len(known) / len(terms)) if terms else 0.0
+        coverage = (len(known) / len(customer_terms)) if customer_terms else 0.0
 
         results = []
         for entry in self.index:
             doc = entry["doc"]
-            if query["filters"].get("product_line") and doc.get("product_line") not in (None, query["filters"]["product_line"]):
+            skip = False
+            for key, value in query["filters"].items():
+                if doc.get(key) not in (None, value):
+                    skip = True
+                    break
+            if skip:
                 continue
             score = 0.0
             matched = []
@@ -205,7 +222,7 @@ class Retriever:
         results.sort(key=lambda r: (-r["score"], r["doc"]["id"]))
 
         top = results[:TOP_K]
-        enough_words = len(terms) >= MIN_TERMS
+        enough_words = len(customer_terms) >= MIN_TERMS
         covered = enough_words and coverage >= MIN_COVERAGE and bool(known)
         usable = [r for r in top if r["score"] >= MIN_SCORE] if covered else []
 
@@ -227,6 +244,7 @@ class Retriever:
 
         return {
             "terms": terms,
+            "customer_terms": customer_terms,
             "known": known,
             "coverage": round(coverage, 3),
             "reason": reason,
@@ -243,9 +261,9 @@ NEEDS_REVIEW_RULES = [
     (r"return|send back|exchange", "Order specifics: the delivery date that starts the return window, and whether any item in this order is final sale or opened personal care."),
     (r"account|delete|data|privacy", "Account specifics: which account is asking, and whether the identity check has been completed."),
     (r"address|cancel|change my order|edit my order", "Order specifics: whether this order has already been dispatched, and the address on file."),
-    (r"late|missing|lost|arrive|arrival|track|delivery|deliver", "Order specifics: the order number, dispatch date and current tracking status for this customer."),
+    (r"\b(late|missing|lost|arrive|arrival|track|tracking|deliver|delivery)\b", "Order specifics: the order number, dispatch date and current tracking status for this customer."),
     (r"warrant|defect|repair", "Order specifics: the order number used as proof of purchase, and the date the item was bought."),
-    (r"pay|cash|method|hold", "Order specifics: the payment method used on this order, and the amount held or charged."),
+    (r"\b(pay|payment|cash|method|hold)\b", "Order specifics: the payment method used on this order, and the amount held or charged."),
 ]
 
 
@@ -301,7 +319,10 @@ def release_gate(fields, decisions):
     """
     blocking = []
     for i, field in enumerate(fields):
-        d = decisions.get(i) if isinstance(decisions, dict) else None
+        if isinstance(decisions, dict):
+            d = decisions.get(i, decisions.get(str(i)))
+        else:
+            d = None
         if d is None and isinstance(decisions, list) and i < len(decisions):
             d = decisions[i]
         if d not in ("accept", "edit", "escalate"):
@@ -315,6 +336,10 @@ def load_corpus(path):
     with open(path, encoding="utf-8") as fh:
         data = json.load(fh)
     passages = data["passages"] if isinstance(data, dict) else data
+    for p in passages:
+        missing = [k for k in ("id", "section", "text") if not p.get(k)]
+        if missing:
+            raise SystemExit("corpus passage is missing %s: %r" % (", ".join(missing), p.get("id")))
     return passages
 
 
@@ -328,8 +353,10 @@ def analyse(ticket, corpus_path=DEFAULT_CORPUS):
 
 def self_test():
     failures = []
+    checks = [0]
 
     def check(name, condition, detail=""):
+        checks[0] += 1
         if not condition:
             failures.append(f"{name}: {detail}")
 
@@ -373,7 +400,7 @@ def self_test():
         for f in failures:
             print("  -", f)
         return 1
-    print(f"SELF-TEST PASSED: 13 checks, 0 failures")
+    print("SELF-TEST PASSED: %d checks, 0 failures" % checks[0])
     return 0
 
 
@@ -393,6 +420,8 @@ def main(argv=None):
     if args.ticket_file:
         with open(args.ticket_file, encoding="utf-8") as fh:
             ticket = json.load(fh)
+        if not isinstance(ticket, dict):
+            raise SystemExit("ticket file must be a JSON object with subject, body and category")
     elif args.ticket:
         ticket = {"subject": args.ticket, "body": "", "category": args.category}
     else:
