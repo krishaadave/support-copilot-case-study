@@ -1,0 +1,153 @@
+{
+  "note": "Fictional policy corpus, reused from the public demo at github.com/krishaadave/support-copilot-demo. Harborline is an invented store. No real company, policy document, customer or order appears here. It exists so the reference retriever and the evaluation harness can be run end to end.",
+  "passages": [
+    {
+      "id": "returns-01",
+      "title": "Returns and refunds",
+      "section": "Eligibility window",
+      "tags": [
+        "return",
+        "refund",
+        "30 days",
+        "final sale",
+        "gift card",
+        "unused"
+      ],
+      "text": "Most items can be returned within 30 days of delivery for a full refund. Items must be unused and in their original packaging. Final sale items, gift cards and opened personal care products cannot be returned. The 30 day window starts on the delivery date shown in the order tracking, not the order date."
+    },
+    {
+      "id": "returns-02",
+      "title": "Returns and refunds",
+      "section": "How to start a return",
+      "tags": [
+        "return label",
+        "drop off",
+        "collection",
+        "return portal"
+      ],
+      "text": "A return is started from the order page in the account area. The customer prints a prepaid label or shows a QR code at a drop-off point. Collection from the delivery address can be booked for large items only. Returns are processed within 5 business days of arriving at the warehouse."
+    },
+    {
+      "id": "refunds-01",
+      "title": "Refunds",
+      "section": "Timing and payment method",
+      "tags": [
+        "refund",
+        "card",
+        "upi",
+        "payment",
+        "business days",
+        "pending"
+      ],
+      "text": "Refunds go back to the original payment method. Once the return is inspected, the refund is issued within 2 business days and the bank or card issuer usually posts it within 5 to 10 business days. UPI refunds normally appear within 3 business days. Shipping charges are refunded only when the return is caused by damage, a fault or a wrong item."
+    },
+    {
+      "id": "shipping-01",
+      "title": "Shipping and delivery",
+      "section": "Options and timelines",
+      "tags": [
+        "shipping",
+        "delivery",
+        "standard",
+        "express",
+        "cutoff",
+        "remote"
+      ],
+      "text": "Standard delivery takes 3 to 5 business days and express delivery takes 1 to 2 business days. Orders placed before 2 pm on a business day are dispatched the same day. Remote postcodes add up to 2 business days. Delivery estimates are shown at checkout and are not a guarantee."
+    },
+    {
+      "id": "shipping-02",
+      "title": "Shipping and delivery",
+      "section": "Late or missing orders",
+      "tags": [
+        "late",
+        "missing",
+        "lost",
+        "tracking",
+        "not arrived",
+        "package",
+        "parcel"
+      ],
+      "text": "If a parcel is missing and tracking has not moved for 10 business days, the customer can ask for a replacement or a refund. Missing deliveries must be reported within 30 days of the estimated delivery date. The support agent confirms the delivery address before a replacement is sent."
+    },
+    {
+      "id": "damage-01",
+      "title": "Damaged or faulty items",
+      "section": "Reporting and remedy",
+      "tags": [
+        "damaged",
+        "broken",
+        "faulty",
+        "photos",
+        "replacement"
+      ],
+      "text": "Damage or a fault must be reported within 48 hours of delivery with photos of the item and the packaging. The customer can choose a replacement or a refund, and return shipping is free. If the item is out of stock, only a refund is offered."
+    },
+    {
+      "id": "warranty-01",
+      "title": "Product warranty",
+      "section": "Cover and exclusions",
+      "tags": [
+        "warranty",
+        "defect",
+        "12 months",
+        "repair",
+        "wear and tear"
+      ],
+      "text": "Furniture and electrical items, including chairs, sofas and lamps, carry a 12 month warranty against manufacturing defects. The warranty covers repair or replacement and needs the order number as proof of purchase. It does not cover wear and tear, accidental damage, or damage caused by assembly that does not follow the instructions."
+    },
+    {
+      "id": "payments-01",
+      "title": "Payments",
+      "section": "Methods and authorisation holds",
+      "tags": [
+        "payment",
+        "card",
+        "upi",
+        "cash on delivery",
+        "hold",
+        "charge"
+      ],
+      "text": "Harborline accepts major debit and credit cards and UPI. Cash on delivery is not available. When an order is placed, the card issuer places an authorisation hold for the order value. The hold is released within 3 to 5 business days if the order is cancelled before dispatch."
+    },
+    {
+      "id": "cancel-01",
+      "title": "Order changes and cancellation",
+      "section": "Before and after dispatch",
+      "tags": [
+        "cancel",
+        "address",
+        "change",
+        "dispatch",
+        "edit order"
+      ],
+      "text": "An order can be cancelled or its delivery address changed only before dispatch. Changes are possible for about one hour after the order is placed. After dispatch the address cannot be changed and the customer must wait for delivery or refuse the parcel."
+    },
+    {
+      "id": "escalation-01",
+      "title": "Support response times",
+      "section": "First reply and escalation",
+      "tags": [
+        "response time",
+        "escalation",
+        "manager",
+        "sla",
+        "business hours"
+      ],
+      "text": "The first reply to a support request is sent within 4 business hours. Complex cases such as missing parcels take up to 2 business days. A request is escalated to a manager after two replies without a resolution, or immediately when the customer asks for one."
+    },
+    {
+      "id": "privacy-01",
+      "title": "Account and data requests",
+      "section": "Deletion and export",
+      "tags": [
+        "account",
+        "data",
+        "delete",
+        "export",
+        "identity"
+      ],
+      "text": "An account can be deleted on request, and the data is removed within 30 days except records that must be kept for tax. A copy of account data is sent within 14 days. Both requests need an identity check before they are actioned."
+    }
+  ]
+}
