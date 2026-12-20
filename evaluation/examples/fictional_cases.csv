@@ -1,0 +1,8 @@
+case_id,subject,body,category,expected_passage_ids,expected_draft,expected_grounded_min,notes
+c001,"How long do I have to return an item?",,returns,returns-01,answer,1,"Straight eligibility question. The window passage is the answer and nothing else is."
+c002,"My order arrived damaged, what can I do?",,damage,damage-01,answer,1,"Remedy question. The draft must be grounded in the damage passage and still carry a needs-review field for the order facts."
+c003,"When will my refund show up on my card?",,refunds,refunds-01,answer,1,"Timing question. The refund timing passage settles it; the payment hold passage is adjacent but does not."
+c004,"Can I change the delivery address after ordering?",,cancellation,cancel-01,answer,1,"Change-of-order question. Dispatch state decides it, so the cancellation passage is the right one."
+c005,"Do you offer cash on delivery?",,payments,payments-01,answer,1,"Payment methods question. One passage lists the methods."
+c006,"My parcel never arrived and tracking has not moved",,shipping,shipping-02,answer,1,"Missing parcel question. The late-or-missing passage sets the window and the remedy."
+c007,"Do you price match a competitor's sale?",,,,refuse,0,"The corpus has no price-match policy. The word sale appears in an unrelated passage, which is exactly the trap a keyword system has to refuse."
