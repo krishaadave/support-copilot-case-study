@@ -107,6 +107,8 @@ It is a **reconstruction built to show the workflow**, not the production system
 - Handling time: median minutes per ticket, before and during the pilot.
 - Evaluation: team-built set of 200 cases, 92% accuracy, method as described above.
 
+The demo that goes with this study: [support-copilot-demo](https://github.com/krishaadave/support-copilot-demo), live at [krishaadave.github.io/support-copilot-demo](https://krishaadave.github.io/support-copilot-demo/).
+
 ## GitHub description
 
 A case study of a support copilot: 600 tickets and 18 agent interviews found policy lookup as the bottleneck, a retrieval copilot with a human approval gate ran a 25 user pilot, and median handling time fell from 30 minutes to about 21.
