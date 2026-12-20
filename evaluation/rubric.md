@@ -7,10 +7,11 @@ records. Where that matters, this file says so instead of filling the gap.
 
 ## What the set was for
 
-Retrieval quality is the part that decides whether a copilot is useful. A draft is
-only as good as the passage behind it, so the set was built to test retrieval and
-grounding together: for each case, is there a passage that settles this question,
-did the system find it, and is the draft built only from it.
+Retrieval is what the rest of the system rests on: a draft is only as good as the
+passage behind it, and a draft that cites the wrong passage cannot be reviewed into a
+right answer. The set was therefore built to test retrieval and grounding together:
+for each case, is there a passage that settles this question, did the system find it,
+and is the draft built only from it.
 
 ## The unit
 
