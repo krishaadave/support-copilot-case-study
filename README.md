@@ -108,3 +108,33 @@ It is a **reconstruction built to show the workflow**, not the production system
 - Evaluation: 200-case set, 92% accuracy, audited by the company's auditors, method as described above.
 
 The demo that goes with this study: [support-copilot-demo](https://github.com/krishaadave/support-copilot-demo), live at [krishaadave.github.io/support-copilot-demo](https://krishaadave.github.io/support-copilot-demo/).
+
+## The working material in this repo
+
+The write-up above is the argument. These files are the working material behind it, so the logic can be read and run rather than taken on trust. Each row says what the file is and how far it can be trusted.
+
+| File | What it is | Status |
+| --- | --- | --- |
+| [LIMITS.md](LIMITS.md) | What is real, what is not, and which figures this repo cannot reproduce | Statement of record |
+| [docs/retrieval-and-prompting.md](docs/retrieval-and-prompting.md) | The method end to end: ticket to query, query to passages, passages to draft, the prompt specification, the release gate | **Reconstructed** write-up of the documented method |
+| [retrieval/reference_retriever.py](retrieval/reference_retriever.py) | Runnable implementation of that method: redaction, query building, weighted scoring, the refusal gates, field-level drafting, the release gate. `--self-test` runs 13 checks | **Reconstructed** |
+| [retrieval/sample_corpus.json](retrieval/sample_corpus.json) | The fictional policy corpus the code runs on | Fictional |
+| [evaluation/rubric.md](evaluation/rubric.md) | What counts as correct, who judged it, and what is not in my records | **Reconstructed** |
+| [evaluation/harness.py](evaluation/harness.py) | Runnable scoring harness: cases in, per-case verdicts and accuracy out | **Reconstructed** |
+| [evaluation/cases_template.csv](evaluation/cases_template.csv) | The fields of a case in the 200-case set. Header only, because the cases are the company's | Template |
+| [evaluation/examples/fictional_cases.csv](evaluation/examples/fictional_cases.csv) | Seven fictional cases that make the harness runnable | Fictional |
+| [evaluation/results_recorded.md](evaluation/results_recorded.md) | The one result my records hold, and only that | Recorded figure |
+| [sql/schema.sql](sql/schema.sql) | The schema the triage queries assume | **Assumed** |
+| [sql/ticket_triage.sql](sql/ticket_triage.sql) | Ten parameterised triage queries: volume, where the time goes, the candidate pool, coverage gaps, field decisions, cited passages, weekly draft use, open tickets, agent load, escalations | **Reconstructed** |
+| [sql/check_queries.py](sql/check_queries.py) | Runs every query against the schema, so a renamed column cannot rot here quietly | Check |
+
+Run all of it:
+
+```bash
+python3 retrieval/reference_retriever.py --self-test
+python3 retrieval/reference_retriever.py --ticket "My order arrived damaged, what can I do?" --category damage
+python3 evaluation/harness.py
+python3 sql/check_queries.py
+```
+
+None of this reproduces the 92%, and [LIMITS.md](LIMITS.md) says why: the cases, the verdicts and the pilot telemetry are the company's and are not here.
