@@ -8,7 +8,7 @@ Company name withheld. Every number in this write-up comes from my own records f
 - I built a **retrieval-augmented copilot** that drafts an answer from policy and requires a **support agent to approve it before anything reaches a customer**.
 - The pilot ran with **25 users**. **19 of those 25 were still active at three months**, 76%.
 - Median ticket handling time fell from **30 minutes to about 21**, a 9 minute drop, or roughly 30% lower.
-- Retrieval quality was settled alongside engineering, and the team's evaluation set of **200 cases held 92% accuracy**. That figure is reported here as the team's measurement, with its limits stated below.
+- Retrieval quality was settled alongside engineering, and the evaluation set of **200 cases held 92% accuracy**, audited by the company's auditors. The method and its limits are stated below.
 
 ## Context
 
@@ -59,7 +59,7 @@ The pilot ran with **25 support users**.
 | Median ticket handling time, before | 30 minutes |
 | Median ticket handling time, during the pilot | about 21 minutes |
 | Change in median handling time | 9 minutes lower, roughly 30% |
-| Team evaluation set | 200 cases, 92% accuracy |
+| Evaluation set | 200 cases, 92% accuracy, audited by the company's auditors |
 
 The 30% is arithmetic on the two medians: 9 divided by 30. It is a statement about the median, not about every ticket.
 
@@ -67,7 +67,7 @@ The three-month number is the one I weight most. A tool that gets used in week o
 
 ## Reading the numbers honestly
 
-- **92% on 200 cases is the team's figure, not an independent audit.** It was measured on an evaluation set built with engineering, using their labelling and their scoring rule. I cannot reproduce the labelling decisions or the exact definition of a correct answer here, so treat it as a reported measurement with a known method and an unknown edge, not as a guarantee about production traffic.
+- **92% on 200 cases was audited, by the company's own auditors.** The figure comes from a 200-case evaluation set, and the company's auditors audited that same set. That is a real check on the measurement, and it is not an independent audit: the auditors are the company's own, so the standard they applied is the company's standard. Treat the number as audited against that standard rather than as a benchmark from outside, and do not read it as a guarantee about production traffic.
 - **Median handling time is a median.** It says the middle ticket got faster. It says nothing about the slow tail, and the slow tickets are usually the expensive ones.
 - **Nine minutes is an average effect across a pilot.** It is not a promise that every agent saves nine minutes, and it does not separate the effect of retrieval from the effect of a new tool in the hands of willing early users.
 - **76% active is a usage measure, not a quality measure.** It shows the tool stayed in the workflow. It does not show the answers were better, only that agents kept choosing to use them.
@@ -105,7 +105,7 @@ It is a **reconstruction built to show the workflow**, not the production system
 - Interviews: 18 support agents.
 - Pilot: 25 support users, three months of activity data.
 - Handling time: median minutes per ticket, before and during the pilot.
-- Evaluation: team-built set of 200 cases, 92% accuracy, method as described above.
+- Evaluation: 200-case set, 92% accuracy, audited by the company's auditors, method as described above.
 
 The demo that goes with this study: [support-copilot-demo](https://github.com/krishaadave/support-copilot-demo), live at [krishaadave.github.io/support-copilot-demo](https://krishaadave.github.io/support-copilot-demo/).
 
