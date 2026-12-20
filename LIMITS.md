@@ -34,6 +34,9 @@ These come from my own project records, and the README states them the same way:
   pilot, not a randomised holdout.
 - **The company is not named**, and neither are the support team, the helpdesk
   vendor or the model providers.
+- **A way to check my own counts.** The 600 tickets and the 18 interviews are my
+  records of what the work involved. Neither can be checked from this repository,
+  and neither is a measurement anyone else can re-run.
 
 ## What the code in this repo is
 
