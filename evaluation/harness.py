@@ -69,6 +69,9 @@ def score_case(row, retriever):
     ticket = {"subject": row.get("subject", ""), "body": row.get("body", ""),
               "category": row.get("category", "")}
     query = rr.build_query(ticket)
+    if "text" not in query:
+        raise SystemExit("build_query() did not return a text field: the harness and the "
+                         "retriever have drifted apart, and this run would be meaningless")
     retrieval = retriever.retrieve(query)
     fields = rr.draft(query["text"], retrieval)
 
@@ -77,12 +80,18 @@ def score_case(row, retriever):
 
     if want == "refuse":
         answered = bool(fields)
-        retrieval_ok = not answered
-        draft_ok = not answered
+        # A refusal only counts if a gate produced it. An empty draft from a crash or a
+        # silent failure is not a refusal, and scoring it as one would flatter the system.
+        gate_refused = retrieval["reason"] in ("too-short", "uncovered", "no-score")
+        retrieval_ok = (not answered) and gate_refused
+        draft_ok = (not answered) and gate_refused
     else:
         answered = bool(fields)
+        # Citations are written "passage_id / section", so the id is the first token.
         cites_ok = all((f["citation"] or "").split(" / ")[0] in expected_ids for f in grounded) if grounded else False
         hit_ok = any(i in retrieved for i in expected_ids)
+        # The retrieval half asks only whether the right passage was found and cited;
+        # the grounded-count minimum is a draft-level condition, checked in draft_ok.
         retrieval_ok = hit_ok and cites_ok
         draft_ok = answered and len(grounded) >= min_grounded and cites_ok
 
@@ -116,15 +125,16 @@ def main(argv=None):
     results = [score_case(r, retriever) for r in rows]
 
     correct = sum(1 for r in results if r["correct"])
-    answered = sum(1 for r in results if r["answered"])
-    should_answer = sum(1 for r in results if r["expected_draft"] == "answer")
+    answer_cases = [r for r in results if r["expected_draft"] == "answer"]
+    refuse_cases = [r for r in results if r["expected_draft"] == "refuse"]
+    # Each count is taken inside its own group, so neither can be inflated by the other.
+    answered = sum(1 for r in answer_cases if r["answered"])
+    refused = sum(1 for r in refuse_cases if not r["answered"])
 
     print("cases scored      %d" % len(results))
     print("correct           %d  (%.1f%%)" % (correct, 100.0 * correct / len(results)))
-    print("answered          %d of %d answer cases" % (answered, should_answer))
-    print("refused           %d of %d refuse cases" % (
-        sum(1 for r in results if not r["answered"]),
-        len(results) - should_answer))
+    print("answered          %d of %d answer cases" % (answered, len(answer_cases)))
+    print("refused           %d of %d refuse cases" % (refused, len(refuse_cases)))
     print()
     print("%-8s %-7s %-9s %-8s %-6s %s" % ("case", "correct", "decision", "conf", "ground", "retrieved"))
     for r in results:
