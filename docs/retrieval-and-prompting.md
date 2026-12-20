@@ -39,9 +39,17 @@ Before anything else, customer data comes out. The query is built from the
 - greetings, signatures, ticket boilerplate and quoted reply chains are dropped;
 - the remaining text is lowercased and whitespace-collapsed.
 
-Nothing that identifies a customer survives stage 1. This matters twice: privacy,
-and retrieval quality. An order number in a query is noise that pulls the scoring
-towards passages that happen to mention numbers.
+Nothing that matches those patterns survives stage 1: an email address, a phone
+number, a card-like number or an order reference cannot reach the index or a model.
+A customer's name typed into the body of a question is not caught by a pattern, and
+the demo does not catch it; the reason the exposure is limited is that the query
+carries the question and the model is handed the passages, not the customer record.
+A production system needs a redaction step beyond pattern matching, and this one
+does not have it.
+
+The second reason to strip the patterns is retrieval quality: an order number in a
+query is noise that pulls the scoring towards passages that happen to mention
+numbers.
 
 ## Stage 2: record to query
 
@@ -130,7 +138,10 @@ The draft is assembled from the top usable passage, sentence by sentence, and ea
 piece carries its own status.
 
 - A sentence is **grounded** when it shares at least one content term with the
-  query. It carries the passage id and section as its citation.
+  query. It carries the passage id and section as its citation. One shared term is
+  a low bar on purpose: the label means "this sentence came from that passage", not
+  "this sentence answers the question". The agent's decision is what turns it into
+  an answer, which is why the label is not allowed to travel alone.
 - If the passage matched but no single sentence shares a term, the first sentence
   is still offered, marked **needs review**, with a note saying why.
 - One field is always **needs review**: the order or account specifics the policy
@@ -157,8 +168,10 @@ field is escalated. The gate is not a warning dialog; it is a state the draft
 cannot leave without a person.
 
 This is what "a support agent has to approve it" means in the case study, and it
-is the one part of the design I would not trade for accuracy: an approval step
-turns an error into a slow answer instead of a wrong one.
+is the one part of the design I would not trade for accuracy: an approval step puts
+a person between the draft and the customer, so a wrong draft is a decision someone
+makes rather than a message someone receives. It does not make the draft right, and
+it does not tell you how often the draft was wrong.
 
 ---
 
@@ -206,28 +219,37 @@ Rules:
 
 **Decoding constraints.** Temperature 0 and a schema-constrained output, so the
 shape cannot drift between runs and the same ticket does not get a different draft
-each time. The model is not asked to decide whether to answer: the retrieval gates
-already decided that, and a model that can override them is a model that can
-answer an uncovered question.
+each time. The gates decide whether a draft is attempted at all. Rule 3 is the second line of
+defence, inside a draft that has already passed them: if the passages it was given
+turn out not to settle the question, it must say so rather than close the gap from
+general knowledge. The two are not the same decision, and the order matters: a
+model that could override the gates could answer an uncovered question.
 
 **What is deliberately absent from the prompt:** the customer's name, the order
-data, the agent's history with this customer, and any instruction to be helpful.
-Helpfulness is what produces a confident answer with nothing behind it.
+data, the agent's history with this customer, and any general instruction to be
+helpful. A general instruction to be helpful invites a complete-sounding answer
+when the passages do not support one.
 
 ## What the demo does, what this spec says, and what production did
 
-| Stage | Demo ([support-copilot-demo](https://github.com/krishaadave/support-copilot-demo)) | This specification | Production |
-| --- | --- | --- | --- |
-| Retrieval | weighted keyword scoring, IDF, gates | same design | semantic retrieval plus a reranker, gates kept |
-| Drafting | sentence selection from the top passage | model, constrained to the passages, citations required | model, constrained output |
-| Provenance | per field, citation shown | per field, citation required | per field |
-| Refusal | refuses when coverage or score fails | refuses on the same conditions | refuses, and logs the refusal as a coverage gap |
-| Release | per-field accept, edit or escalate | same | same, plus a weekly audit sample |
+| Stage | Demo ([support-copilot-demo](https://github.com/krishaadave/support-copilot-demo)) | This specification |
+| --- | --- | --- |
+| Retrieval | weighted keyword scoring, IDF, gates | same design |
+| Drafting | sentence selection from the top passage | model, constrained to the passages, citations required |
+| Provenance | per field, citation shown | per field, citation required |
+| Refusal | refuses when coverage or score fails | refuses on the same conditions |
+| Release | per-field accept, edit or escalate | same |
 
-The difference that matters: the demo's drafting is extractive, so it cannot
-hallucinate a sentence but it also cannot write a sentence the policy does not
-already contain. The production path could write new sentences, which is why the
-citation requirement and the refusal rule carry the weight they do.
+There is deliberately no production column. The production stack, its retrieval
+design and its model configuration are the company's and are not published, and I
+am not going to fill that column from memory: a specification is something I can
+defend line by line, and a claim about how the pilot's internals worked is not.
+
+The difference that matters between the two columns: the demo's drafting is
+extractive, so every sentence it offers comes from a passage. What it can still get
+wrong is which passage, or which sentence inside it, and the fallback that offers
+an unmatched first sentence is exactly that failure, which is why it is marked
+needs review rather than grounded.
 
 ## Tuning, and what each knob costs
 
@@ -236,15 +258,16 @@ citation requirement and the refusal rule carry the weight they do.
 - **Raise coverage** and the copilot refuses more often; refusal is a support
   ticket that a person answers the old way, so the cost is the time the tool was
   supposed to save.
-- **Widen top-k** and the agent sees more candidates; past about five, the list
-  stops being read.
+- **Widen top-k** and the agent sees more candidates and has more to read. The demo
+  stops at three because the review is the cost, not the retrieval.
 - **Add query expansion** and recall improves on vocabulary mismatch; every
   invented term is a new way to retrieve the wrong passage.
 
 None of these were tuned on production traffic by me. The settings above are the
-ones the demo ships with, and the case study's limits section says plainly that
-retrieval quality was settled with engineering on a 200-case set, not measured by
-me against a live queue.
+ones the demo ships with. The case study reports that retrieval quality was settled
+with engineering on the 200-case set rather than measured against a live queue; that
+is the claim in the write-up, and the evaluation results behind it are the company's,
+not published here.
 
 ## What this design does not do
 
