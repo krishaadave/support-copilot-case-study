@@ -8,7 +8,7 @@ Company name withheld. Every number in this write-up comes from my own records f
 - I built a **retrieval-augmented copilot** that drafts an answer from policy and requires a **support agent to approve it before anything reaches a customer**.
 - The pilot ran with **25 users**. **19 of those 25 were still active at three months**, 76%.
 - Median ticket handling time fell from **30 minutes to about 21**, a 9 minute drop, or roughly 30% lower.
-- I built the evaluation set with engineering, and the company's auditors scored it: the **200 cases held 92% accuracy**. The method and its limits are stated below.
+- I built the evaluation set with engineering, and the company's auditors scored it: the **200 cases held 92% answer accuracy**. The method and its limits are stated below.
 
 *No date is recorded for any of this. The ticket sample, the interviews, the pilot and the evaluation set are undated in my records, so every figure below carries no period.*
 
@@ -74,7 +74,7 @@ The three-month number is the one I weight most. A tool that gets used in week o
 
 ## Reading the numbers honestly
 
-- **92% on 200 cases, audited by the company's auditors.** The figure is on a 200-case set built with engineering, audited by the company's auditors, using their labelling and their scoring rule. Treat it as the company's own audited measurement, not as a benchmark from outside the company, and not as a guarantee about production traffic.
+- **92% on 200 cases, audited by the company's auditors.** The figure is answer accuracy on that set: the answer was right, every statement in it was supported by an accepted passage, and it asserted no order-specific fact. I built the set with engineering and the auditors scored it against their own labelling and scoring rule. Treat it as the company's own audited measurement, not as a benchmark from outside the company, and not as a guarantee about production traffic.
 - **Median handling time is a median.** It says the middle ticket got faster. It says nothing about the slow tail, and the slow tickets are usually the expensive ones. The number of tickets behind either median is not in my records.
 - **Nine minutes is the difference between two medians across a pilot.** It is not an average per ticket, it is not a promise that every agent saves nine minutes, and it does not separate the effect of retrieval from the effect of a new tool in the hands of willing early users.
 - **76% active is a usage measure, not a quality measure.** It shows the tool stayed in the workflow. It does not show the answers were better, only that agents kept choosing to use them.
@@ -87,7 +87,7 @@ Put retrieval evaluation into the deploy path and run a holdout before scaling, 
 
 - **25 users, one support team, one policy set.** Small, and not a random sample of support work.
 - **No control group in what I can show.** The handling-time change is a before and after, so a busy week, a policy change or a seasonal ticket mix could move it.
-- **The evaluation set was built by the team that built the retrieval.** The auditors judged it, but the people who built the retrieval chose the cases, which makes it a reasonable engineering bar and a weak external one.
+- **The evaluation set was built by the team that built the retrieval.** I built it with engineering and did not judge it. The auditors judged it, but the people who built the retrieval chose the cases, which makes it a reasonable engineering bar and a weak external one.
 - **No customer satisfaction data.** Faster answers are only better if customers agree, and this write-up cannot show that.
 - **No error analysis of released answers.** The approval gate reduces the risk of a wrong answer; it does not measure how often the draft was wrong before review.
 - **No retention beyond three months.** 76% at three months is the edge of what I measured.
