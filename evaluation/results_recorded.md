@@ -39,7 +39,7 @@ limits are in the same place.
 The method, not the result:
 
 ```bash
-python3 retrieval/reference_retriever.py --self-test      # 13 checks of the mechanics
+python3 retrieval/reference_retriever.py --self-test      # 14 checks of the mechanics
 python3 evaluation/harness.py                             # 7 fictional cases through the harness
 ```
 
