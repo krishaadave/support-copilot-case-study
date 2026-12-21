@@ -77,6 +77,10 @@ The three-month number is the one I weight most. A tool that gets used in week o
 - **Nine minutes is an average effect across a pilot.** It is not a promise that every agent saves nine minutes, and it does not separate the effect of retrieval from the effect of a new tool in the hands of willing early users.
 - **76% active is a usage measure, not a quality measure.** It shows the tool stayed in the workflow. It does not show the answers were better, only that agents kept choosing to use them.
 
+## What I would do
+
+Put retrieval evaluation into the deploy path and run a holdout before scaling, because nine minutes is a before and after and a busy week could produce it. The cost is that a holdout means deliberately handling a share of tickets the old way for a quarter, and some customers get slower answers while it runs. The risk is that the nine minutes shrinks once it is measured against a control. With another month I would run that holdout and a weekly sample of released answers scored against policy, so the approval gate is checked rather than assumed.
+
 ## Limits
 
 - **25 users, one support team, one policy set.** Small, and not a random sample of support work.
@@ -127,7 +131,7 @@ The write-up above is the argument. These files are the working material behind 
 | --- | --- | --- |
 | [LIMITS.md](LIMITS.md) | What is real, what is not, and which figures this repo cannot reproduce | Statement of record |
 | [docs/retrieval-and-prompting.md](docs/retrieval-and-prompting.md) | The method end to end: ticket to query, query to passages, passages to draft, the prompt specification, the release gate | **Reconstructed** write-up of the documented method |
-| [retrieval/reference_retriever.py](retrieval/reference_retriever.py) | Runnable implementation of that method: redaction, query building, weighted scoring, the refusal gates, field-level drafting, the release gate. `--self-test` runs 13 checks | **Reconstructed** |
+| [retrieval/reference_retriever.py](retrieval/reference_retriever.py) | Runnable implementation of that method: redaction, query building, weighted scoring, the refusal gates, field-level drafting, the release gate. `--self-test` runs 14 checks | **Reconstructed** |
 | [retrieval/sample_corpus.json](retrieval/sample_corpus.json) | The fictional policy corpus the code runs on | Fictional |
 | [evaluation/rubric.md](evaluation/rubric.md) | What counts as correct, who judged it, and what is not in my records | **Reconstructed** |
 | [evaluation/harness.py](evaluation/harness.py) | Runnable scoring harness: cases in, per-case verdicts and accuracy out | **Reconstructed** |
