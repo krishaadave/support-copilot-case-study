@@ -42,16 +42,16 @@ A retrieval-augmented copilot. The agent enters the customer's question, the too
 
 Three decisions in that flow were deliberate:
 
-- **Retrieval before generation.** The hard problem was finding the passage, so the retrieval step is visible rather than buried. Agents can see what the tool found and why.
-- **Per-field provenance.** A whole answer marked "grounded" hides the one line that is not. Marking each field separately is what makes the review step real instead of ceremonial.
-- **Approval as a gate, not a suggestion.** If the agent has to approve, the tool cannot quietly send. That keeps the failure mode a slow answer rather than a wrong one.
+- **Retrieval before generation.** The hard problem was finding the passage, so the retrieval step is visible rather than buried. Agents can see what the tool found and why. Rejected: letting the model close a gap from general knowledge when the passages do not settle the question.
+- **Per-field provenance.** A whole answer marked "grounded" hides the one line that is not. Marking each field separately is what makes the review step real instead of ceremonial. Rejected: one grounded badge on the whole answer.
+- **Approval as a gate, not a suggestion.** If the agent has to approve, the tool cannot quietly send. That keeps the failure mode a slow answer rather than a wrong one. Rejected: approval as a suggestion, where the tool can send without it.
 
 ![Six stage pipeline from ticket to released draft](docs/pipeline.svg)
 
 *The six stages, with the approval gate between the draft and the release. The stage descriptions are the documented method in [docs/retrieval-and-prompting.md](docs/retrieval-and-prompting.md); no figure here comes from the pilot.*
 
 
-**Retrieval quality was settled alongside engineering**, because it is the part that decides whether the rest is useful. The evaluation set of 200 cases came out of that work.
+**Retrieval quality was settled alongside engineering**, because it is the part that decides whether the rest is useful. The criterion was whether a passage that settles the question was found, and whether the draft was built only from it, with refusal counted as correct where the policy set does not cover the question; the company's auditors judged the 200 cases against their own labelling. The evaluation set of 200 cases came out of that work.
 
 ## The pilot and what it showed
 
